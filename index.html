@@ -61,7 +61,7 @@ nav a:hover{text-decoration:underline}
 ol{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
 ol li{padding-top:16px;border-top:3px solid var(--violet)}
 ol b{display:block;font:800 22px Gabarito,sans-serif;margin-bottom:4px}
-#start{background:var(--sky)}
+#start,.sky{background:var(--sky)}
 #start .job{align-items:start}
 form{display:grid;gap:18px}
 label{display:grid;gap:6px;font-weight:600}
@@ -116,12 +116,23 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   <div class="pair"><img class="shot" src="seedwork-chart.png" width="641" height="908" alt="A printable bead chart with numbered rows and columns"><img class="shot" src="seedwork-app.png" width="408" height="908" alt="Hank SeedWork on a phone, showing a landscape bead pattern"></div>
 </div></section>
 
+<section class="band sky"><div class="in job">
+  <img class="shot" src="akronunity.png" width="698" height="622" alt="Akron Unity home page with a Join button, site search and the heading An online A.A. meeting, every single day">
+  <div>
+    <h3>Akron Unity</h3><p class="kind">Website with its own editor</p>
+    <p>The website for an online A.A. group that meets on Zoom every day. Visitors see the next meeting in their own time zone and can add the schedule to their calendar. The group edits pages, sign-ups and documents from a sign-in page, without touching a file.</p>
+    <ul class="facts"><li><strong>433</strong>commits, and still being updated</li></ul>
+    <p class="note">Built with PHP and MySQL.</p>
+    <p><a class="btn" href="https://akronunity.com/">Visit Akron Unity</a></p>
+  </div>
+</div></section>
+
 <section class="band"><div class="in three">
-  <article><h3>Community group website</h3><p class="kind">Website with its own editor</p>
-    <p>A volunteer group runs its whole site from a sign-in page: schedule, calendar feeds, sign-ups, documents and backups. Nobody has to touch a file, and it runs on a free hosting plan.</p>
-    <strong>433</strong><small>commits, and still being updated</small></article>
+  <article><h3>Recovery Readings</h3><p class="kind">Offline reader</p>
+    <p>Meeting readings in a single file that opens in a browser, with no server or connection needed. It comes with a PDF guide for hosts, including how to share it on Zoom. Private for now, so there is no download.</p>
+    <strong>37</strong><small>reading and reference cards</small></article>
   <article><h3>ZoomMeetingBook</h3><p class="kind">Android app</p>
-    <p>An address and date book for Zoom meetings, with one tap to join. It can also read the meeting details from a picture of a flyer.</p>
+    <p>An address and date book for Zoom meetings, with one tap to join. It can also read the meeting details from a picture of a flyer. Recent versions are named Recovery for Zoom. <a href="https://github.com/jphutching/ZoomMeetingBook-Releases/releases">See the releases</a></p>
     <strong>30 of 33</strong><small>meeting IDs read correctly in the latest flyer test</small></article>
   <article><h3>BeadCraft Studio</h3><p class="kind">Android app</p>
     <p>A chart editor for loom and peyote beadwork. Paint a design, count it, work out what to buy and print it as a PDF. No account and no analytics. <a href="https://github.com/jphutching/beadcraft-studio-releases/releases">See the releases</a></p>
@@ -131,7 +142,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 <section class="band sun" id="services"><div class="in">
   <h2>What I can build for you</h2>
   <div class="three">
-    <div><h3>A new website</h3><p>For a business, group or product. If you want to update it yourself, I can build in an editor like the community group’s.</p></div>
+    <div><h3>A new website</h3><p>For a business, group or product. If you want to update it yourself, I can build in an editor like Akron Unity’s.</p></div>
     <div><h3>A site refresh</h3><p>Keep the content that works. Fix the layout, the phone view and the parts that are hard to update.</p></div>
     <div><h3>A standalone app</h3><p>An Android app or browser tool that does one job well, including offline when that matters.</p></div>
   </div>
