@@ -35,8 +35,10 @@ ol{margin:0 0 14px;padding-left:1.3em}li{margin:4px 0}
   <button id="reader" type="button">Download the reader</button>
   <button id="guide" type="button" class="second">Download the host guide (PDF)</button>
   <p id="state" role="status"></p>
+  <div id="steps" hidden>
   <ol><li>Open the new reader from your Downloads folder.</li><li>Check that it says v<span data-latest>1.5.4</span> at the top.</li><li id="old">Delete your old copy. A website can’t do that for you.</li></ol>
   <p id="own"><strong>Added or changed readings yourself?</strong> Keep your old copy. The download doesn’t include your changes.</p>
+  </div>
  </div>
  <h2>What’s new in <span data-latest>1.5.4</span></h2>
  <p id="news">The reader now has a Check for updates link beside its version number.</p>
@@ -86,6 +88,7 @@ if(/^\d{1,3}(\.\d{1,3}){1,3}$/.test(yours)){
  if(diff<0){
   $('answer').textContent='A newer version is available';
   $('detail').textContent='You have '+yours+'. The latest is '+LATEST+'. '+(key?'Download it here.':'Ask the person who sent you the reader for the new file.');
+  $('steps').hidden=false; // only when there is something to replace
   $('old').textContent='Delete your old copy, the one that says v'+yours+'. A website can’t do that for you.';
  }else if(diff===0){
   $('answer').textContent='You have the latest version';
