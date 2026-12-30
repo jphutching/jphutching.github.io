@@ -192,6 +192,23 @@ html:has(#meditation-dialog[open]){overflow:hidden}
 @media(max-height:520px){#meditation-dialog .meditation-header{padding:4px 10px}#meditation-dialog button{min-height:30px;padding:4px 8px;font-size:12px}}
 @media print{#meditation-dialog{display:none!important}}
 
+/* Touch screens have no hover: keep "Show controls" readable, in its own space under the card. */
+@media(hover:none),(pointer:coarse),(max-width:760px){
+ body.clean #restore{opacity:1;bottom:7px;right:10px;min-height:40px;font-size:13px;color:var(--accent-strong);border-color:var(--accent)}
+ body.focus.clean .layout{padding-bottom:54px}
+}
+/* Phones: every control stays visible, in two full rows instead of three. */
+@media(max-width:480px) and (min-height:521px){
+ body .toolbar-inner{padding:7px 12px;gap:6px}
+ .jump{gap:6px}
+ .jump label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .jump select{min-height:37px;padding:5px 9px}
+ .actions{width:100%}
+ .actions>*,.text-size button{flex:1 1 auto}
+ .actions button,.actions select{padding:6px 7px}
+ #size-readout{display:none}
+}
+@media(max-width:350px) and (min-height:521px){.actions{gap:3px}.actions button,.actions select{font-size:11px;padding:6px 4px}}
 </style>
 </head>
 <body>
@@ -217,11 +234,11 @@ html:has(#meditation-dialog[open]){overflow:hidden}
  <div class="intro"><h1>Recovery Readings demo</h1><p>8 placeholder cards that show how the reader works. Choose a card below, or switch to card view to see one at a time.</p></div>
 <article class="reading" id="welcome" tabindex="-1" data-group="Start here">
  <div class="reading-head"><div><p class="fellowship">Start here</p><h2>Welcome to the demo</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="welcome">Card view</button></div>
- <div class="reading-body"><p>This is a working demo of Recovery Readings. Every card in it is placeholder text written for the demo.</p><p>Press <strong>Next</strong>, tap the card, or use the arrow keys to move forward.</p></div>
+ <div class="reading-body"><p>This is a working demo of Recovery Readings. Every card in it is placeholder text written for the demo.</p><p>Press <strong>Next</strong> or tap the card to move forward.</p></div>
 </article>
 <article class="reading" id="try-these" tabindex="-1" data-group="Start here">
  <div class="reading-head"><div><p class="fellowship">Start here</p><h2>Things to try</h2><p class="reading-kind">Placeholder list</p></div><button type="button" class="section-focus" data-focus="try-these">Card view</button></div>
- <div class="reading-body"><ol><li>Pick a card from the Jump to menu.</li><li>Press A+ until the words are easy to read from across a room.</li><li>Change Light to Dark or Contrast.</li><li>Press Hide controls, so only the card is left on screen.</li><li>Press Random reading a few times. No card repeats until all of them have had a turn.</li><li>Open Meditation, then come back to the same card.</li></ol></div>
+ <div class="reading-body"><ol><li>Pick a card from the menu at the top.</li><li>Press A+ until the words are easy to read from across a room.</li><li>Change Light to Dark or Contrast.</li><li>Press Hide controls, so only the card is left on screen.</li><li>Press Random reading a few times. No card repeats until all of them have had a turn.</li><li>Open Meditation, then come back to the same card.</li></ol></div>
 </article>
 <article class="reading" id="short-card" tabindex="-1" data-group="Sample cards">
  <div class="reading-head"><div><p class="fellowship">Sample cards</p><h2>A short card</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="short-card">Card view</button></div>
