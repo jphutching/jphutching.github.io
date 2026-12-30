@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="version" content="1.5.2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Recovery Readings demo</title>
+<meta name="description" content="Try a working demo of Recovery Readings, an offline meeting reader. All cards are placeholder text.">
+<style>
+:root{color-scheme:light;--bg:#f3f5f7;--paper:#fff;--ink:#172b3a;--muted:#536777;--line:#dce3e9;--accent:#086d76;--accent-strong:#005760;--soft:#e6f3f3;--shadow:0 3px 16px #2037490a;--font-size:20px;--header-height:76px}
+html[data-theme="dark"]{color-scheme:dark;--bg:#111b24;--paper:#1d2a36;--ink:#eef3f6;--muted:#b8cad4;--line:#344755;--accent:#79d8d8;--accent-strong:#9ee8e9;--soft:#263e47;--shadow:0 3px 18px #0003}
+html[data-theme="contrast"]{color-scheme:dark;--bg:#000;--paper:#000;--ink:#fff;--muted:#fff;--line:#a4a4a4;--accent:#ffdb4c;--accent-strong:#ffe785;--soft:#222;--shadow:none}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--header-height) + 22px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,select,input{border:1px solid var(--line);border-radius:9px;background:var(--paper);min-height:42px}
+button{padding:8px 13px;font-weight:650;white-space:nowrap}
+button:hover,select:hover{border-color:var(--accent);color:var(--accent-strong)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button[disabled]{opacity:.4;cursor:default}
+button.primary{color:#fff;background:#086d76;border-color:#086d76}
+html[data-theme="dark"] button.primary,html[data-theme="contrast"] button.primary{color:#071c20;background:var(--accent);border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.08)}
+a{color:var(--accent-strong)}
+.skip{position:fixed;left:12px;top:-100px;z-index:20;padding:10px;background:var(--paper);color:var(--ink)}
+.skip:focus{top:12px}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.toolbar-inner{max-width:1600px;margin:auto;display:flex;align-items:center;gap:13px;padding:13px 24px;flex-wrap:wrap}
+.brand{margin-right:auto;flex-shrink:0}
+.brand strong{display:block;font-size:19px;letter-spacing:-.035em;line-height:1.2}
+.brand span{display:block;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.045em;text-transform:uppercase;font-weight:700}
+.jump{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 270px;max-width:440px}
+.jump label{font-size:12px;font-weight:700;white-space:nowrap;color:var(--muted)}
+.jump select{width:100%;min-width:0;max-width:100%;padding:8px 10px;font-size:14px}
+.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.actions button,.actions select{font-size:13px}
+.actions select{padding:8px}
+.text-size{display:flex;gap:3px;align-items:center}
+#size-readout{font-size:12px;min-width:40px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:28px;max-width:1320px;margin:0 auto;padding:28px 24px 80px;align-items:start}
+.index{position:sticky;top:calc(var(--header-height) + 22px);max-height:calc(100dvh - var(--header-height) - 42px);overflow:auto;background:var(--paper);border:1px solid var(--line);padding:17px 12px;border-radius:13px;box-shadow:var(--shadow);scrollbar-width:thin}
+.index h2{font-size:16px;margin:0 5px 11px;letter-spacing:-.015em}
+.index input{width:100%;padding:9px 12px;font-size:14px}
+.index h3{font-size:11px;text-transform:uppercase;letter-spacing:.075em;color:var(--muted);margin:18px 5px 5px;font-weight:750}
+.index ul{padding:0;list-style:none;margin:0}
+.index a{display:block;color:var(--ink);text-decoration:none;border-radius:7px;padding:7px 8px;font-size:13px;line-height:1.35}
+.index a:hover,.index a[aria-current="true"]{background:var(--soft);color:var(--accent-strong);font-weight:650}
+.index-group[hidden],.index li[hidden]{display:none}
+.empty{margin:12px 5px;color:var(--muted);font-size:13px}
+.main{min-width:0}
+.intro{padding:4px 3px 21px}
+.intro h1{font-size:clamp(28px,4vw,39px);letter-spacing:-.04em;line-height:1.15;margin:0 0 7px}
+.intro p{margin:0;color:var(--muted);font-size:15px}
+.reading{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:clamp(22px,4.4vw,52px);margin:0 0 20px;scroll-margin-top:20px}
+.reading:target{border-color:var(--accent)}
+.reading-head{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:24px}
+.reading-head h2{font-size:clamp(23px,3vw,34px);margin:4px 0 0;line-height:1.18;letter-spacing:-.03em;overflow-wrap:break-word}
+.fellowship{font:700 12px/1.3 system-ui,sans-serif;color:var(--accent-strong);text-transform:uppercase;letter-spacing:.07em;margin:0}
+.section-focus{font:650 13px system-ui,sans-serif;min-height:38px;color:var(--accent-strong)}
+.reading-body{font-size:var(--font-size);line-height:1.6;font-family:Georgia,"Times New Roman",serif;overflow-wrap:break-word}
+.reading-body p{margin:0 0 1em}
+.reading-body p:last-child{margin-bottom:0}
+.reading-body h3{font:700 1.12em/1.3 system-ui,sans-serif;margin:1.4em 0 .6em;letter-spacing:-.025em}
+.reading-body ol,.reading-body ul{margin:1em 0;padding-left:1.5em}
+.reading-body li{padding-left:.18em;margin:.53em 0}
+.reading-body li::marker{font-weight:700;color:var(--accent-strong)}
+.verse{line-height:1.75}
+.editorial-note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin:24px 0 0;padding-top:12px}
+.source-note{font-size:13px;color:var(--muted);padding:14px 5px 0}
+.source-note summary{cursor:pointer;font-weight:650}
+.source-note p{margin:.5em 0}
+.focus-nav{display:none}
+body.focus .index,body.focus .intro,body.focus .source-note,body.focus .reading:not(.active),body.focus .section-focus,body.focus .editorial-note{display:none}
+body.focus .layout{display:block;max-width:1200px;padding:20px 24px 86px}
+body.focus .main{width:100%}
+body.focus .reading{margin:0;min-height:calc(100dvh - var(--header-height) - 112px);padding:clamp(26px,4.6vw,60px);border-radius:18px;display:flex;flex-direction:column;max-height:calc(100dvh - var(--header-height) - 112px);overflow:hidden}
+body.focus .reading-head{flex-shrink:0;margin-bottom:18px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+body.focus .reading-head h2{font-size:clamp(27px,3.6vw,42px)}
+body.focus .reading-body{font-size:calc(var(--font-size) * 1.3);overflow:auto;min-height:0;flex:1;scrollbar-width:thin;padding-right:10px}
+body.focus .focus-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;border-top:1px solid var(--line);padding:10px 18px;background:var(--paper);z-index:5}
+.focus-nav .position{flex:0 1 220px;text-align:center;color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap}
+body.focus #focus-toggle{background:var(--soft);border-color:var(--accent);color:var(--accent-strong)}
+body.clean .toolbar,body.clean .focus-nav{display:none}
+body.clean .layout{padding:16px;max-width:1400px}
+body.clean .reading{min-height:calc(100dvh - 32px);max-height:calc(100dvh - 32px)}
+#restore{display:none;position:fixed;right:12px;bottom:12px;z-index:9;opacity:0;transition:opacity .2s}
+body.clean #restore{display:block}
+body.clean #restore:hover,body.clean #restore:focus-visible{opacity:1}
+#live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:1020px){.toolbar-inner{padding:10px 16px;gap:8px}.jump{max-width:none;flex-basis:200px}.layout{grid-template-columns:215px minmax(0,1fr);gap:17px;padding:20px 16px 65px}.actions{margin-left:auto}.reading{padding:28px}}
+@media(max-width:760px){.toolbar-inner{gap:8px}.brand{flex-basis:100%;margin:0}.brand span{display:none}.jump{flex:1 1 100%;max-width:none}.actions{margin:0;gap:4px}.actions button,.actions select{font-size:12px;padding:7px 9px;min-height:37px}.layout{display:block;padding:17px 12px 46px}.index{display:none}.reading{padding:23px 18px;margin-bottom:13px}.intro{padding-bottom:15px}.reading-head{gap:12px;margin-bottom:17px}.section-focus{padding:7px 10px}.reading-body{font-size:calc(var(--font-size) * .94)}body.focus .layout{padding:12px 10px 73px}body.focus .reading{padding:23px 17px;min-height:calc(100dvh - var(--header-height) - 87px);max-height:calc(100dvh - var(--header-height) - 87px)}body.focus .reading-body{font-size:calc(var(--font-size) * 1.12)}body.focus .focus-nav{gap:9px;padding:8px 10px}.focus-nav .position{font-size:12px;flex:1}body.clean .layout{padding:8px}body.clean .reading{min-height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{html{color-scheme:light!important;--paper:#fff;--ink:#000;--muted:#444;--line:#bbb;--accent-strong:#000;--bg:#fff}body{background:white!important;color:black!important}.toolbar,.index,.section-focus,.focus-nav,.source-note,#restore,.intro p{display:none!important}.layout,body.focus .layout{display:block!important;padding:0!important;max-width:none}.reading,body.focus .reading{border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 16mm!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block;break-before:page}.reading:first-of-type{break-before:auto}.reading-body,body.focus .reading-body{font-size:12pt!important;overflow:visible!important}.reading-head{margin:0 0 12px!important;break-after:avoid}.reading-head h2{font-size:20pt!important}.reading-body li{break-inside:avoid}.editorial-note{display:block!important}body.focus .reading:not(.active){display:none!important}}
+
+.reading-kind{font:600 12px/1.35 system-ui,sans-serif;color:var(--muted);margin:8px 0 0}
+#source-dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 55px #0004;width:min(760px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);padding:0;overflow:auto}
+#source-dialog::backdrop{background:#0b1723b0}
+.dialog-header{position:sticky;top:0;background:var(--paper);padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;z-index:2}
+.dialog-header h2{font-size:22px;line-height:1.2;letter-spacing:-.02em;margin:0}.dialog-header p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.dialog-content{padding:18px 22px;font-size:14px}.dialog-content>p{margin:0 0 12px}.source-entry{scroll-margin-top:96px;padding:16px 0;border-top:1px solid var(--line)}.source-entry h3{font-size:18px;line-height:1.25;margin:0 0 5px}.source-entry p{margin:4px 0 8px}.source-entry .source-status{color:var(--accent-strong);font-weight:700}.source-entry ul{margin:4px 0 0;padding-left:20px}.source-entry a{overflow-wrap:anywhere}.source-entry.active-source{border-left:3px solid var(--accent);padding-left:12px}
+@media(max-width:760px){.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.brand span{display:block;font-size:10px;margin:0}.dialog-content,.dialog-header{padding:15px}}
+@media print{#source-dialog{display:none!important}}
+
+/* v1.5.2 — paginated presentation, meditation and offline content management. */
+.reading-head h2{font-size:clamp(20px,2.25vw,28px);line-height:1.2}
+.reading-head{margin-bottom:18px}
+.slide-body{display:none}
+html:has(body.focus){overflow:hidden;scroll-behavior:auto}
+body.focus{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+body.focus .toolbar{position:relative;top:auto;grid-row:1}
+body.focus .toolbar-inner{padding-top:9px;padding-bottom:9px}
+body.focus .layout{grid-row:2;display:block;width:100%;height:100%;min-height:0;max-width:1200px;margin:0 auto;padding:12px 22px}
+body.focus .main{height:100%;min-height:0;min-width:0}
+body.focus .reading{height:100%;min-height:0;max-height:none;margin:0;padding:clamp(16px,2.6vw,32px) clamp(22px,4vw,48px);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+body.focus .reading:not(.active){display:none}
+body.focus .reading.active{cursor:pointer}
+body.focus .slide-body:focus{outline:none}
+body.focus .reading-head{flex:0 0 auto;margin-bottom:11px;padding-bottom:10px;gap:8px}
+body.focus .reading-head h2{font-size:clamp(20px,2.4vw,29px);margin:3px 0 0;line-height:1.16}
+body.focus .fellowship{font-size:11px;letter-spacing:.05em}
+body.focus .reading-kind{font-size:11px;margin:4px 0 0}
+body.focus .reading-body:not(.slide-body){display:none}
+body.focus .slide-body{display:flow-root;flex:1 1 0;min-height:0;min-width:0;height:auto;max-height:none;padding:0 2px 0 0;overflow:hidden;overscroll-behavior:none;scrollbar-width:none;font-size:calc(var(--font-size) * 1.2);line-height:1.5;overflow-wrap:anywhere}
+body.focus .slide-body p{margin:0 0 .8em}
+body.focus .slide-body h3{font:700 1.02em/1.25 system-ui,sans-serif;margin:.75em 0 .45em}
+body.focus .slide-body ol,body.focus .slide-body ul{margin:.5em 0;padding-left:1.55em}
+body.focus .slide-body li{margin:.38em 0}
+body.focus .slide-body > :first-child{margin-top:0}
+body.focus .slide-body > :last-child{margin-bottom:0}
+body.focus .slide-body .verse{line-height:1.5}
+body.focus .focus-nav{grid-row:3;position:relative;bottom:auto;left:auto;right:auto;padding:9px 14px;gap:14px}
+body.focus .focus-nav .position{flex:0 1 280px;white-space:normal;line-height:1.3;font-variant-numeric:tabular-nums}
+body.focus .focus-nav button{min-width:108px}
+body.focus.clean{grid-template-rows:0 minmax(0,1fr) 0}
+body.focus.clean .layout{padding:10px;max-width:1400px}
+body.focus.clean .reading{height:100%;min-height:0;max-height:none}
+body.clean #restore{opacity:.15}
+body.clean #restore:hover,body.clean #restore:focus-visible{opacity:1}
+@media(max-width:760px){
+ body.focus .layout{padding:7px 9px}
+ body.focus .reading{padding:16px 17px}
+ body.focus .reading-head h2{font-size:21px}
+ body.focus .slide-body{font-size:calc(var(--font-size)*1.08)}
+ body.focus .focus-nav{gap:8px;padding:7px 9px}
+ body.focus .focus-nav .position{font-size:11px;flex:1 1 110px;line-height:1.25}
+ body.focus .focus-nav button{min-width:0;padding:7px 10px;font-size:13px}
+}
+@media(max-height:520px){
+ body.focus .toolbar-inner{padding:4px 10px;gap:4px}
+ body.focus .brand span{display:none}
+ body.focus .actions button,body.focus .actions select,body.focus .jump select{min-height:30px;font-size:11px;padding:3px 6px}
+ body.focus .layout{padding:4px 8px}
+ body.focus .reading{padding:8px 16px;border-radius:10px}
+ body.focus .reading-head{margin-bottom:5px;padding-bottom:5px}
+ body.focus .reading-head h2{font-size:19px}
+ body.focus .reading-kind,body.focus .fellowship{font-size:9px}
+ body.focus .focus-nav{padding:4px 8px}
+ body.focus .focus-nav button{min-height:30px;padding:4px 8px}
+}
+@media print{
+ html:has(body.focus){overflow:visible!important}
+ body.focus{display:block!important;height:auto!important;overflow:visible!important}
+ body.focus .layout,body.focus .main,body.focus .reading{height:auto!important;max-height:none!important;overflow:visible!important}
+ body.focus .reading-body:not(.slide-body){display:block!important;font-size:12pt!important}
+ body.focus .slide-body,.slide-body{display:none!important}
+ body.focus .focus-nav{display:none!important}
+}
+
+/* Random selection is a deliberate alternative to the reading index. */
+.jump select{flex:1 1 0;width:0;min-width:0}
+#random-reading{flex:0 0 auto;font-size:13px;padding:8px 10px;color:var(--accent-strong);border-color:var(--accent)}
+@media(max-width:760px){#random-reading{font-size:12px;min-height:37px;padding:7px 9px}}
+@media(max-height:520px){#random-reading{font-size:11px;min-height:30px;padding:3px 6px}}
+
+/* Meditation artwork is built into the file and displayed without cropping. */
+#meditation{color:var(--accent-strong);border-color:var(--accent)}
+#meditation-dialog{position:fixed;inset:0;margin:auto;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#12191d;color:#f4f6f7;overflow:hidden}
+#meditation-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#meditation-dialog::backdrop{background:#12191d}
+#meditation-dialog .meditation-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px clamp(12px,2.5vw,28px);border-bottom:1px solid #435056;flex-wrap:wrap}
+#meditation-title{margin:0;font-size:clamp(16px,2.1vw,22px);font-weight:650}
+.meditation-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#meditation-dialog button{background:#253238;color:#f4f6f7;border-color:#52626b;font-size:13px}
+#meditation-dialog button:hover,#meditation-dialog button:focus-visible{border-color:#91d6d8}
+#meditation-next[hidden]{display:none}
+.meditation-stage{display:grid;place-items:center;min-width:0;min-height:0;padding:clamp(4px,1.2vmin,12px);overflow:hidden}
+.meditation-stage img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+html:has(#meditation-dialog[open]){overflow:hidden}
+@media(max-height:520px){#meditation-dialog .meditation-header{padding:4px 10px}#meditation-dialog button{min-height:30px;padding:4px 8px;font-size:12px}}
+@media print{#meditation-dialog{display:none!important}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to readings</a>
+<header class="toolbar" id="toolbar">
+ <div class="toolbar-inner">
+  <div class="brand"><strong>Recovery Readings</strong><span>Demo · placeholder text</span></div>
+  <div class="jump"><label for="jump">Jump to</label><select id="jump"><option value="">Choose a reading…</option><optgroup label="Start here"><option value="welcome">Welcome to the demo</option><option value="try-these">Things to try</option></optgroup><optgroup label="Sample cards"><option value="short-card">A short card</option><option value="long-card">A long card</option><option value="checklist">A numbered list</option><option value="verse-card">A card with short lines</option><option value="questions">A question list</option></optgroup><optgroup label="Finish"><option value="last-card">The last card</option></optgroup></select><button id="random-reading" type="button" title="Draw from a shuffled pool without repeats until the pool is exhausted">Random reading</button></div>
+  <div class="actions">
+   <button id="focus-toggle" type="button" class="primary" aria-pressed="true">Scroll view</button>
+   <button id="meditation" type="button" aria-haspopup="dialog" aria-controls="meditation-dialog" title="Show meditation artwork">Meditation</button>
+   <div class="text-size" aria-label="Text size"><button id="smaller" type="button" aria-label="Decrease text size">A−</button><span id="size-readout">100%</span><button id="larger" type="button" aria-label="Increase text size">A+</button></div>
+   <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">Contrast</option></select>
+   <button id="full" type="button">Fullscreen</button>
+   <button id="sources" type="button" aria-haspopup="dialog">Sources</button>
+   <button id="clean" type="button" title="Press H or Escape to restore controls" hidden>Hide controls</button>
+  </div>
+ </div>
+</header>
+<div class="layout">
+ <nav class="index" aria-label="Reading index"><h2>Reading index</h2><input id="search" type="search" placeholder="Find a reading…" aria-label="Find a reading"><p class="empty" id="empty" hidden>No matching readings.</p><div class="index-group"><h3>Start here</h3><ul><li><a href="#welcome" data-id="welcome">Welcome to the demo</a></li><li><a href="#try-these" data-id="try-these">Things to try</a></li></ul></div><div class="index-group"><h3>Sample cards</h3><ul><li><a href="#short-card" data-id="short-card">A short card</a></li><li><a href="#long-card" data-id="long-card">A long card</a></li><li><a href="#checklist" data-id="checklist">A numbered list</a></li><li><a href="#verse-card" data-id="verse-card">A card with short lines</a></li><li><a href="#questions" data-id="questions">A question list</a></li></ul></div><div class="index-group"><h3>Finish</h3><ul><li><a href="#last-card" data-id="last-card">The last card</a></li></ul></div></nav>
+ <main class="main" id="main">
+ <div class="intro"><h1>Recovery Readings demo</h1><p>8 placeholder cards that show how the reader works. Choose a card below, or switch to card view to see one at a time.</p></div>
+<article class="reading" id="welcome" tabindex="-1" data-group="Start here">
+ <div class="reading-head"><div><p class="fellowship">Start here</p><h2>Welcome to the demo</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="welcome">Card view</button></div>
+ <div class="reading-body"><p>This is a working demo of Recovery Readings. Every card in it is placeholder text written for the demo.</p><p>Press <strong>Next</strong>, tap the card, or use the arrow keys to move forward.</p></div>
+</article>
+<article class="reading" id="try-these" tabindex="-1" data-group="Start here">
+ <div class="reading-head"><div><p class="fellowship">Start here</p><h2>Things to try</h2><p class="reading-kind">Placeholder list</p></div><button type="button" class="section-focus" data-focus="try-these">Card view</button></div>
+ <div class="reading-body"><ol><li>Pick a card from the Jump to menu.</li><li>Press A+ until the words are easy to read from across a room.</li><li>Change Light to Dark or Contrast.</li><li>Press Hide controls, so only the card is left on screen.</li><li>Press Random reading a few times. No card repeats until all of them have had a turn.</li><li>Open Meditation, then come back to the same card.</li></ol></div>
+</article>
+<article class="reading" id="short-card" tabindex="-1" data-group="Sample cards">
+ <div class="reading-head"><div><p class="fellowship">Sample cards</p><h2>A short card</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="short-card">Card view</button></div>
+ <div class="reading-body"><p>Some cards hold only a sentence or two. They stay large and easy to follow.</p></div>
+</article>
+<article class="reading" id="long-card" tabindex="-1" data-group="Sample cards">
+ <div class="reading-head"><div><p class="fellowship">Sample cards</p><h2>A long card</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="long-card">Card view</button></div>
+ <div class="reading-body"><p>This card is long on purpose. The reader measures the screen and splits the text into slides that fit, so nobody has to scroll while someone is reading aloud.</p><h3>On a big screen</h3><p>A laptop or a shared Zoom window has room for several paragraphs, so this card needs only a few slides. The line at the bottom of the screen shows which slide you are on and how many are left.</p><h3>On a phone</h3><p>A phone has less room, so the same card becomes more slides. Nothing is cut off and nothing shrinks to fit. Turn the phone sideways and the slides are worked out again.</p><h3>With larger words</h3><p>Making the words larger also adds slides. The reader keeps your place, so you can change the size in the middle of a card without losing the sentence you were on.</p><p>When the last slide is done, Next moves to the following card.</p></div>
+</article>
+<article class="reading" id="checklist" tabindex="-1" data-group="Sample cards">
+ <div class="reading-head"><div><p class="fellowship">Sample cards</p><h2>A numbered list</h2><p class="reading-kind">Placeholder list</p></div><button type="button" class="section-focus" data-focus="checklist">Card view</button></div>
+ <div class="reading-body"><p>A made-up checklist for setting up a room:</p><ol><li>Unlock the door and turn on the lights.</li><li>Put the chairs in a circle.</li><li>Start the coffee.</li><li>Open the reader and choose the first card.</li><li>Share the window if anyone is joining online.</li><li>Check that the back row can read the screen.</li><li>Put out a sign so visitors can find the room.</li><li>Say hello to whoever arrives first.</li></ol></div>
+</article>
+<article class="reading" id="verse-card" tabindex="-1" data-group="Sample cards">
+ <div class="reading-head"><div><p class="fellowship">Sample cards</p><h2>A card with short lines</h2><p class="reading-kind">Placeholder verse</p></div><button type="button" class="section-focus" data-focus="verse-card">Card view</button></div>
+ <div class="reading-body"><p>The kettle hums, the chairs are set,<br>the window holds the evening light.<br>Nobody has spoken yet.<br>The room is warm. The words are bright.</p><p>Line breaks stay where they belong,<br>on every screen, at every size.</p></div>
+</article>
+<article class="reading" id="questions" tabindex="-1" data-group="Sample cards">
+ <div class="reading-head"><div><p class="fellowship">Sample cards</p><h2>A question list</h2><p class="reading-kind">Placeholder questions</p></div><button type="button" class="section-focus" data-focus="questions">Card view</button></div>
+ <div class="reading-body"><p>A made-up set of questions about this demo:</p><ul><li>Could you read the card from where you are sitting?</li><li>Did you find the card you wanted in the menu?</li><li>Did the dark theme help in a dim room?</li><li>Would this work for your group?</li></ul></div>
+</article>
+<article class="reading" id="last-card" tabindex="-1" data-group="Finish">
+ <div class="reading-head"><div><p class="fellowship">Finish</p><h2>The last card</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="last-card">Card view</button></div>
+ <div class="reading-body"><p>You have reached the last card. The full reader holds 37 reading and reference cards and works the same way.</p><p>It is a single file, so it opens in a browser with no server or connection.</p></div>
+</article>
+ <details class="source-note"><summary>About this demo &amp; keyboard shortcuts</summary><p>Every card here is placeholder text written for the demo. No fellowship literature is included. The full reader is private for now.</p><p>In card view, click or tap the card to go forward. Right, Down, Page Down or Space also go forward. Left, Up, Page Up or Shift+Space go back. Home and End jump to the first and last slide of a card. Press H to hide or show the controls, and Esc to bring them back or switch to scroll view.</p><p><a href="https://jphutching.github.io/">Back to James Hutching’s portfolio</a></p></details>
+ </main>
+</div>
+<nav class="focus-nav" aria-label="Focus navigation"><button id="prev" type="button">← Previous</button><span class="position" id="position" aria-live="polite"></span><button id="next" type="button" class="primary">Next →</button></nav>
+<button id="restore" type="button">Show controls</button>
+<div id="live" role="status" aria-live="polite"></div>
+<dialog id="source-dialog" aria-labelledby="sources-title">
+<div class="dialog-header"><div><h2 id="sources-title">Sources</h2><p>Demo</p></div><button id="sources-close" type="button">Close</button></div>
+<div class="dialog-content"><p id="collection-summary">In the full reader, this screen says where each reading came from and links to the official wording. These cards are placeholders, so there is nothing to cite.</p>
+<section class="source-entry" data-source-id="welcome"><h3>Welcome to the demo</h3><p class="source-status">Placeholder card</p><p>Written for this demo.</p></section><section class="source-entry" data-source-id="try-these"><h3>Things to try</h3><p class="source-status">Placeholder list</p><p>Written for this demo.</p></section><section class="source-entry" data-source-id="short-card"><h3>A short card</h3><p class="source-status">Placeholder card</p><p>Written for this demo.</p></section><section class="source-entry" data-source-id="long-card"><h3>A long card</h3><p class="source-status">Placeholder card</p><p>Written for this demo.</p></section><section class="source-entry" data-source-id="checklist"><h3>A numbered list</h3><p class="source-status">Placeholder list</p><p>Written for this demo.</p></section><section class="source-entry" data-source-id="verse-card"><h3>A card with short lines</h3><p class="source-status">Placeholder verse</p><p>Written for this demo.</p></section><section class="source-entry" data-source-id="questions"><h3>A question list</h3><p class="source-status">Placeholder questions</p><p>Written for this demo.</p></section><section class="source-entry" data-source-id="last-card"><h3>The last card</h3><p class="source-status">Placeholder card</p><p>Written for this demo.</p></section>
+</div></dialog>
+<dialog id="meditation-dialog" aria-labelledby="meditation-title">
+ <div class="meditation-header">
+  <h2 id="meditation-title">Meditation</h2>
+  <div class="meditation-actions">
+   <button id="meditation-next" type="button" hidden>Another image</button>
+   <button id="meditation-close" type="button" autofocus>Back to readings</button>
+  </div>
+ </div>
+ <div id="meditation-stage" class="meditation-stage" aria-live="polite"></div>
+</dialog>
+<template id="meditation-images">
+ <img data-id="lake" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMyMDM1NWMiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZTA4ZTZkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjZjZjk0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9InVybCgjYSkiLz48Y2lyY2xlIGN4PSI0MDAiIGN5PSIzMTgiIHI9IjU4IiBmaWxsPSIjZmZmMGM5Ii8+PHBhdGggZD0iTTAgMzYwIDE1MCAyMzUgMjY1IDMzNSAzODAgMjcwIDUyMCAzNjB6IiBmaWxsPSIjM2I0YTZiIi8+PHBhdGggZD0iTTMzMCAzNjAgNTYwIDIxMCA3MDAgMzIwIDgwMCAyNjVWMzYweiIgZmlsbD0iIzJjM2E1OSIvPjxyZWN0IHk9IjM2MCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIyNDAiIGZpbGw9IiMyNDQ3NmIiLz48ZyBzdHJva2U9IiNmNmNmOTQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNzUiPjxwYXRoIGQ9Ik0zMjUgMzg1SDQ3NU0zNDUgNDE1SDQ1NU0zNjIgNDQ3SDQzOE0zNzggNDgySDQyMiIvPjwvZz48L3N2Zz4=" alt="A simple drawing of the sun setting behind mountains over a lake" width="800" height="600">
+ <img data-id="stones" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCI+PHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNkZmU4ZTIiLz48Y2lyY2xlIGN4PSI2MDAiIGN5PSIxNTAiIHI9IjYyIiBmaWxsPSIjZjNjOThiIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjljYmJmIiBzdHJva2Utd2lkdGg9IjUiPjxwYXRoIGQ9Ik0wIDUwMFEyMDAgNDYwIDQwMCA1MDBUODAwIDUwME0wIDUzNVEyMDAgNDk1IDQwMCA1MzVUODAwIDUzNU0wIDU3MFEyMDAgNTMwIDQwMCA1NzBUODAwIDU3MCIvPjwvZz48ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNDU1IiByeD0iMTUwIiByeT0iNDgiIGZpbGw9IiM1NjY2NmIiLz48ZWxsaXBzZSBjeD0iMzkyIiBjeT0iMzcyIiByeD0iMTEyIiByeT0iNDAiIGZpbGw9IiM3NTg2OGEiLz48ZWxsaXBzZSBjeD0iNDA4IiBjeT0iMzAzIiByeD0iNzgiIHJ5PSIzMiIgZmlsbD0iIzk0YTNhNCIvPjxlbGxpcHNlIGN4PSIzOTkiIGN5PSIyNDkiIHJ4PSI0NiIgcnk9IjI0IiBmaWxsPSIjNWY3MDc1Ii8+PC9zdmc+" alt="A simple drawing of four smooth stones stacked by the water" width="800" height="600">
+</template>
+
+<noscript><p style="padding:1rem">Enable JavaScript in your browser to use card view, text size and the jump menu. All cards remain available above.</p></noscript>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+let cards=Array.from(document.querySelectorAll('.reading'));
+let links=Array.from(document.querySelectorAll('.index a'));
+const focusButton=$('focus-toggle'),jump=$('jump'),themeMenu=$('theme'),sourceDialog=$('source-dialog'),meditationDialog=$('meditation-dialog');
+let idx=0,focused=false,clean=false,scale=100,theme='light',scrollLockUntil=0;
+let pages=[],pageIndex=0,resizeFrame=0,layoutSignature='',observer=null;
+const unitsCache=new WeakMap();
+function prepareCard(c){
+ const slide=document.createElement('div');
+ slide.className='reading-body slide-body';
+ slide.setAttribute('aria-label','Current reading slide. Click to advance, or use the arrow keys.');
+ slide.setAttribute('tabindex','-1');
+ c.appendChild(slide);
+ c.addEventListener('click',e=>{
+  if(!focused||sourceDialog.open||meditationDialog.open||c!==cards[idx]||!pages.length||e.defaultPrevented||e.button!==0||e.detail>1||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(e.target instanceof Element&&e.target.closest('a,button,input,select,textarea,label,[contenteditable="true"]'))return;
+  const selection=window.getSelection?.();
+  if(selection&&!selection.isCollapsed&&selection.toString().trim()&&(c.contains(selection.anchorNode)||c.contains(selection.focusNode)))return;
+  advance(1);
+  cards[idx].querySelector('.slide-body').focus({preventScroll:true});
+ });
+}
+cards.forEach(prepareCard);
+function store(){try{localStorage.setItem('recovery-readings-demo-prefs',JSON.stringify({scale,theme}));}catch(e){}}
+try{
+ const pref=JSON.parse(localStorage.getItem('recovery-readings-demo-prefs')||'{}');
+ if(Number.isFinite(pref.scale))scale=Math.max(80,Math.min(180,pref.scale));
+ if(['light','dark','contrast'].includes(pref.theme))theme=pref.theme;
+}catch(e){}
+function applySize(){
+ document.documentElement.style.setProperty('--font-size',(20*scale/100)+'px');
+ $('size-readout').textContent=scale+'%';$('smaller').disabled=scale<=80;$('larger').disabled=scale>=180;store();
+ if(focused)repaginate(true);
+}
+function applyTheme(){document.documentElement.dataset.theme=theme;themeMenu.value=theme;store();}
+applySize();applyTheme();
+function headerHeight(){if(!clean)document.documentElement.style.setProperty('--header-height',Math.ceil($('toolbar').getBoundingClientRect().height)+'px');}
+headerHeight();
+const indexFor=id=>cards.findIndex(el=>el.id===id);
+function mark(i){
+ idx=i;jump.value=cards[i].id;
+ links.forEach(a=>{if(a.dataset.id===cards[i].id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+}
+function currentFromScroll(){
+ if(window.scrollY>0&&Math.ceil(window.scrollY+window.innerHeight)>=document.documentElement.scrollHeight-4)return cards.length-1;
+ const y=$('toolbar').getBoundingClientRect().bottom+100;let found=0;
+ for(let i=0;i<cards.length;i++){if(cards[i].getBoundingClientRect().top<=y)found=i;else break;}
+ return found;
+}
+function setHash(id){try{history.replaceState(null,'','#'+id);}catch(e){}}
+
+/* Preserve inline formatting, punctuation, poem line breaks and numbered lists.
+   Segment original DOM nodes by text offsets; the original reading is never modified. */
+const lengths=new WeakMap();
+function lengthOf(node){
+ if(lengths.has(node))return lengths.get(node);
+ let n=node.nodeType===3?node.data.length:node.nodeName==='BR'?1:0;
+ if(node.nodeType!==3&&node.nodeName!=='BR')for(const ch of node.childNodes)n+=lengthOf(ch);
+ lengths.set(node,n);return n;
+}
+function breakpoints(node){
+ let offset=0;const points=[0];
+ function visit(n){
+  if(n.nodeType===3){
+   const text=n.data;
+   for(const match of text.matchAll(/\S+\s*/gu))points.push(offset+match.index+match[0].length);
+   offset+=text.length;
+  }else if(n.nodeName==='BR'){offset++;points.push(offset);}
+  else for(const ch of n.childNodes)visit(ch);
+ }
+ visit(node);points.push(offset);
+ return Array.from(new Set(points)).sort((a,b)=>a-b);
+}
+function sliceNode(node,from,to){
+ if(from>=to)return null;
+ if(node.nodeType===3)return document.createTextNode(node.data.slice(from,to));
+ if(node.nodeName==='BR')return node.cloneNode(false);
+ const copy=node.cloneNode(false);let offset=0;
+ for(const ch of node.childNodes){
+  const len=lengthOf(ch),start=Math.max(0,from-offset),end=Math.min(len,to-offset);
+  if(start<end){const part=sliceNode(ch,start,end);if(part)copy.appendChild(part);}
+  offset+=len;if(offset>=to)break;
+ }
+ return copy;
+}
+function unitsFor(card){
+ if(unitsCache.has(card))return unitsCache.get(card);
+ const source=card.querySelector('.reading-body:not(.slide-body)'),out=[];
+ function push(node,list=null,ordinal=0){
+  const size=lengthOf(node);
+  if(size>0)out.push({node,list,ordinal,size,breaks:breakpoints(node),heading:/^H[1-6]$/.test(node.nodeName),index:out.length});
+ }
+ for(const block of source.children){
+  if(block.nodeName==='OL'||block.nodeName==='UL'){
+   let number=Number(block.getAttribute('start')||1);
+   for(const li of block.children){
+    if(li.nodeName!=='LI')continue;
+    if(li.hasAttribute('value'))number=Number(li.getAttribute('value'));
+    push(li,block,number);number++;
+   }
+  }else push(block);
+ }
+ unitsCache.set(card,out);return out;
+}
+function drawSegments(slide,segments){
+ const frag=document.createDocumentFragment();
+ let activeList=null,listSource=null,lastOrdinal=null;
+ for(const seg of segments){
+  const u=seg.unit;
+  const node=sliceNode(u.node,seg.from,seg.to);
+  if(!node)continue;
+  if(u.list){
+   if(!activeList||listSource!==u.list||u.ordinal!==lastOrdinal+1){
+    activeList=u.list.cloneNode(false);listSource=u.list;
+    if(activeList.nodeName==='OL')activeList.setAttribute('start',String(u.ordinal));
+    frag.appendChild(activeList);
+   }
+   if(activeList.nodeName==='OL')node.setAttribute('value',String(u.ordinal));
+   if(seg.from>0)node.classList.add('continued-item');
+   activeList.appendChild(node);lastOrdinal=u.ordinal;
+  }else{
+   activeList=null;listSource=null;lastOrdinal=null;frag.appendChild(node);
+  }
+ }
+ slide.replaceChildren(frag);
+}
+function seg(unit,from,to){return {unit,from,to};}
+function fits(slide,segments){
+ drawSegments(slide,segments);
+ return slide.scrollHeight<=slide.clientHeight;
+}
+function buildPages(card){
+ const slide=card.querySelector('.slide-body');
+ slide.style.removeProperty('font-size');
+ const height=slide.clientHeight,normalSize=parseFloat(getComputedStyle(slide).fontSize);
+ // In an unusually short viewport, use smaller type to guarantee at least a line.
+ if(height>0&&height<normalSize*2.5+8)slide.style.fontSize=Math.max(7,Math.floor((height-4)/2.5))+'px';
+ const units=unitsFor(card),result=[];let current=[];
+ slide.setAttribute('aria-busy','true');
+ function finish(){if(current.length){result.push(current);current=[];}}
+ // Measure the real rendered text. Never rely on a fixed character or word limit.
+ for(let ui=0;ui<units.length;ui++){
+  const unit=units[ui];let from=0;
+  while(from<unit.size){
+   const whole=seg(unit,from,unit.size);
+   if(fits(slide,[...current,whole])){
+    // Keep a subsection heading with at least a few words of its following block.
+    if(unit.heading&&current.length&&ui<units.length-1){
+     const next=units[ui+1],end=next.breaks[Math.min(5,next.breaks.length-1)];
+     if(end>0&&!fits(slide,[...current,whole,seg(next,0,end)])){finish();continue;}
+    }
+    current.push(whole);break;
+   }
+   // Steps, traditions and questionnaire items should not be split when they fit alone.
+   if(current.length&&(unit.list||unit.heading)&&fits(slide,[whole])){finish();continue;}
+   const boundaries=unit.breaks.filter(x=>x>from);
+   let lo=0,hi=boundaries.length-1,best=from;
+   while(lo<=hi){
+    const mid=(lo+hi)>>1,to=boundaries[mid];
+    if(fits(slide,[...current,seg(unit,from,to)])){best=to;lo=mid+1;}
+    else hi=mid-1;
+   }
+   // Avoid a tiny fragment at the bottom of an otherwise useful slide.
+   if(current.length&&(best===from||boundaries.filter(x=>x<=best).length<4)){
+    finish();continue;
+   }
+   if(best===from){
+    // A word longer than the usable page: split at a character boundary only as a last resort.
+    let a=from+1,b=unit.size;
+    while(a<=b){const m=(a+b)>>1;if(fits(slide,[seg(unit,from,m)])){best=m;a=m+1;}else b=m-1;}
+    // The layout has virtually no height; ensure forward progress and retry after resizing.
+    if(best===from)best=Math.min(unit.size,from+1);
+   }
+   current.push(seg(unit,from,best));from=best;finish();
+  }
+ }
+ finish();
+ slide.removeAttribute('aria-busy');
+ return result.length?result:[[]];
+}
+function signature(slide){
+ return [slide.clientWidth,slide.clientHeight,scale,clean].join(':');
+}
+function navStatus(){
+ $('position').textContent='Reading '+(idx+1)+' of '+cards.length+' · Slide '+(pageIndex+1)+' of '+pages.length;
+ $('prev').disabled=idx===0&&pageIndex===0;
+ $('next').disabled=idx===cards.length-1&&pageIndex===pages.length-1;
+ $('prev').setAttribute('aria-label',pageIndex>0?'Previous slide':'Previous reading');
+ $('next').setAttribute('aria-label',pageIndex<pages.length-1?'Next slide':'Next reading');
+ $('prev').title=$('prev').getAttribute('aria-label');$('next').title=$('next').getAttribute('aria-label');
+}
+function displayPage(i){
+ pageIndex=Math.max(0,Math.min(pages.length-1,i));
+ const slide=cards[idx].querySelector('.slide-body');
+ drawSegments(slide,pages[pageIndex]||[]);
+ slide.scrollTop=0;
+ navStatus();
+ $('live').textContent=cards[idx].querySelector('h2').textContent+', slide '+(pageIndex+1)+' of '+pages.length;
+}
+function repaginate(force=false,anchor=null){
+ if(!focused)return;
+ const card=cards[idx],slide=card.querySelector('.slide-body');
+ if(slide.clientHeight<=0||slide.clientWidth<=0)return;
+ const sig=signature(slide);
+ if(!force&&sig===layoutSignature)return;
+ const saved=anchor||(pages[pageIndex]&&pages[pageIndex][0])||null;
+ const priorPage=pageIndex;
+ pages=buildPages(card);layoutSignature=signature(slide);
+ let target=0;
+ if(saved){
+  const match=pages.findIndex(parts=>parts.some(x=>x.unit.index===saved.unit.index&&x.from<=saved.from&&x.to>saved.from));
+  target=match>=0?match:Math.min(priorPage,pages.length-1);
+ }
+ displayPage(target);
+}
+function scheduleResize(){
+ if(resizeFrame)return;
+ resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;headerHeight();repaginate(false);});
+}
+if(window.ResizeObserver){
+ observer=new ResizeObserver(scheduleResize);observer.observe($('toolbar'));observer.observe(document.body);
+}
+window.addEventListener('resize',scheduleResize);
+function show(i,{scroll=true,hash=true,last=false}={}){
+ if(i<0||i>=cards.length)return;
+ mark(i);if(hash)setHash(cards[i].id);
+ if(focused){
+  cards.forEach((el,n)=>el.classList.toggle('active',n===i));
+  pages=[];pageIndex=0;layoutSignature='';
+  const slide=cards[i].querySelector('.slide-body');
+  if(observer){observer.disconnect();observer.observe($('toolbar'));observer.observe(document.body);observer.observe(slide);}
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  // Reading is now visible, so measure its actual available content area.
+  repaginate(true);
+  if(pages.length&&last)displayPage(pages.length-1);
+  slide.focus({preventScroll:true});
+  if(!pages.length)scheduleResize();
+ }else if(scroll){
+  scrollLockUntil=performance.now()+400;
+  cards[i].scrollIntoView({block:'start',behavior:'instant'});
+ }
+}
+function advance(delta){
+ if(!focused||!pages.length)return;
+ const next=pageIndex+delta;
+ if(next>=0&&next<pages.length){displayPage(next);return;}
+ if(delta>0&&idx<cards.length-1)show(idx+1);
+ else if(delta<0&&idx>0)show(idx-1,{last:true});
+}
+function setClean(on){
+ clean=focused&&on;document.body.classList.toggle('clean',clean);
+ $('clean').textContent=clean?'Show controls':'Hide controls';
+ if(!clean)headerHeight();
+ if(clean)$('restore').focus({preventScroll:true});else focusButton.focus({preventScroll:true});
+ if(focused)repaginate(true);
+}
+function setFocus(on,i){
+ if(on){
+  const selected=i??currentFromScroll();
+  focused=true;document.body.classList.add('focus');
+  focusButton.textContent='Scroll view';focusButton.setAttribute('aria-pressed','true');$('clean').hidden=false;
+  show(selected,{scroll:false});headerHeight();
+ }else{
+  const selected=idx;
+  if(clean){clean=false;document.body.classList.remove('clean');$('clean').textContent='Hide controls';}
+  focused=false;document.body.classList.remove('focus');
+  cards.forEach(el=>el.classList.remove('active'));
+  focusButton.textContent='Card view';focusButton.setAttribute('aria-pressed','false');$('clean').hidden=true;
+  if(observer){observer.disconnect();observer.observe($('toolbar'));}
+  headerHeight();show(selected,{scroll:true});
+ }
+}
+jump.addEventListener('change',()=>{const i=indexFor(jump.value);if(i>=0)show(i);});
+// Shuffle-bag randomizer: every reading gets a turn before another cycle.
+let randomCatalog=cards.map(card=>card.id);
+let randomSignature=randomCatalog.join('|');
+const randomStorageKey='recovery-readings-demo-shuffle-v1';
+let randomState={catalog:randomSignature,remaining:[],last:null};
+try{
+ const saved=JSON.parse(localStorage.getItem(randomStorageKey)||'null');
+ if(saved&&saved.catalog===randomSignature&&Array.isArray(saved.remaining)&&
+    saved.remaining.length<=randomCatalog.length&&
+    new Set(saved.remaining).size===saved.remaining.length&&
+    saved.remaining.every(id=>randomCatalog.includes(id))&&
+    (saved.last===null||randomCatalog.includes(saved.last))){
+  randomState={catalog:randomSignature,remaining:saved.remaining.slice(),last:saved.last};
+ }
+}catch(e){}
+function refillRandomPool(){
+ const pool=randomCatalog.slice();
+ // Fisher–Yates, rather than independent random draws.
+ for(let i=pool.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ randomState.remaining=pool;
+}
+function pullRandomReading(){
+ if(randomCatalog.length<2)return;
+ const current=cards[idx].id;
+ if(!randomState.remaining.length)refillRandomPool();
+ // Avoid the displayed reading and the last random draw, including across restarts.
+ let position=randomState.remaining.findIndex(id=>id!==current&&id!==randomState.last);
+ if(position<0){
+  // If the sole remaining reading is already on screen after a manual jump,
+  // it has been seen; start a new cycle instead of redirecting to itself.
+  randomState.remaining=randomState.remaining.filter(id=>id!==current);
+  if(!randomState.remaining.length)refillRandomPool();
+  position=randomState.remaining.findIndex(id=>id!==current&&id!==randomState.last);
+ }
+ if(position<0)position=randomState.remaining.findIndex(id=>id!==current);
+ if(position<0)return;
+ const selected=randomState.remaining.splice(position,1)[0];
+ randomState.last=selected;
+ try{localStorage.setItem(randomStorageKey,JSON.stringify(randomState));}catch(e){}
+ const selectedIndex=indexFor(selected);
+ if(selectedIndex>=0)show(selectedIndex);
+}
+$('random-reading').disabled=cards.length<2;
+$('random-reading').addEventListener('click',pullRandomReading);
+
+// Separate shuffle bag for embedded meditation imagery, without repeat draws within a cycle.
+let meditationImages=Array.from($('meditation-images').content.querySelectorAll('img'));
+let meditationPool=[],lastMeditation=null;
+function nextMeditationImage(){
+ if(!meditationImages.length)return;
+ if(!meditationPool.length){
+  meditationPool=meditationImages.slice();
+  for(let i=meditationPool.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [meditationPool[i],meditationPool[j]]=[meditationPool[j],meditationPool[i]];
+  }
+  // On a fresh cycle, avoid displaying the last image again.
+  if(meditationPool.length>1&&meditationPool[0]===lastMeditation){
+   const j=1+Math.floor(Math.random()*(meditationPool.length-1));
+   [meditationPool[0],meditationPool[j]]=[meditationPool[j],meditationPool[0]];
+  }
+ }
+ const selected=meditationPool.shift();
+ lastMeditation=selected;
+ $('meditation-stage').replaceChildren(selected.cloneNode(true));
+}
+function openMeditation(){
+ if(!meditationImages.length||meditationDialog.open)return;
+ nextMeditationImage();
+ if(typeof meditationDialog.showModal==='function')meditationDialog.showModal();
+ else meditationDialog.setAttribute('open','');
+ $('meditation-close').focus({preventScroll:true});
+}
+function closeMeditation(){
+ if(typeof meditationDialog.close==='function')meditationDialog.close();
+ else{
+  meditationDialog.removeAttribute('open');
+  $('meditation').focus({preventScroll:true});
+ }
+}
+$('meditation').disabled=!meditationImages.length;
+$('meditation-next').hidden=meditationImages.length<2;
+$('meditation').addEventListener('click',openMeditation);
+$('meditation-next').addEventListener('click',nextMeditationImage);
+$('meditation-close').addEventListener('click',closeMeditation);
+meditationDialog.addEventListener('close',()=>$('meditation').focus({preventScroll:true}));
+
+document.querySelector('.index').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();show(indexFor(a.dataset.id));}});
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b)setFocus(true,indexFor(b.dataset.focus));});
+focusButton.addEventListener('click',()=>focused?setFocus(false):setFocus(true,currentFromScroll()));
+$('prev').addEventListener('click',()=>advance(-1));$('next').addEventListener('click',()=>advance(1));
+$('clean').addEventListener('click',()=>setClean(!clean));$('restore').addEventListener('click',()=>setClean(false));
+$('smaller').addEventListener('click',()=>{scale=Math.max(80,scale-10);applySize();});
+$('larger').addEventListener('click',()=>{scale=Math.min(180,scale+10);applySize();});
+themeMenu.addEventListener('change',()=>{theme=themeMenu.value;applyTheme();});
+const full=$('full');if(!document.documentElement.requestFullscreen)full.hidden=true;
+full.addEventListener('click',async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
+ catch(e){$('live').textContent='Fullscreen unavailable in this browser. Use your browser’s fullscreen control instead.';full.textContent='Use browser fullscreen';}
+});
+document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';scheduleResize();});
+$('search').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLocaleLowerCase();let count=0;
+ document.querySelectorAll('.index-group').forEach(g=>{
+  let matches=0;g.querySelectorAll('li').forEach(li=>{
+   const a=li.querySelector('a'),card=cards[indexFor(a.dataset.id)];
+   const found=(card.dataset.group+' '+a.textContent).toLocaleLowerCase().includes(q);
+   li.hidden=!found;if(found){matches++;count++;}
+  });
+  g.hidden=matches===0;
+ });
+ $('empty').hidden=count!==0;
+});
+let scrollScheduled=false;
+window.addEventListener('scroll',()=>{
+ if(!focused&&!scrollScheduled&&performance.now()>=scrollLockUntil){
+  scrollScheduled=true;requestAnimationFrame(()=>{scrollScheduled=false;if(!focused&&performance.now()>=scrollLockUntil)mark(currentFromScroll());});
+ }
+},{passive:true});
+window.addEventListener('hashchange',()=>{const i=indexFor(location.hash.slice(1));if(i>=0)show(i,{hash:false});});
+document.addEventListener('keydown',e=>{
+ if(meditationDialog.open){
+  if(e.key==='Escape'){e.preventDefault();closeMeditation();}
+  return;
+ }
+ if(sourceDialog.open||!focused||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)||(e.key===' '&&e.shiftKey&&!/^(BUTTON|A)$/.test(e.target.tagName))){e.preventDefault();advance(-1);}
+ else if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)||(e.key===' '&&!e.shiftKey&&!/^(BUTTON|A)$/.test(e.target.tagName))){e.preventDefault();advance(1);}
+ else if(e.key==='Home'){e.preventDefault();displayPage(0);}
+ else if(e.key==='End'){e.preventDefault();displayPage(pages.length-1);}
+ else if(e.key==='Escape'&&!document.fullscreenElement){e.preventDefault();if(clean)setClean(false);else setFocus(false);}
+ else if(e.key.toLowerCase()==='h'){e.preventDefault();setClean(!clean);}
+});
+$('sources').addEventListener('click',()=>{
+ document.querySelectorAll('.source-entry').forEach(el=>el.classList.toggle('active-source',el.dataset.sourceId===cards[idx].id));
+ if(typeof sourceDialog.showModal==='function')sourceDialog.showModal();else sourceDialog.setAttribute('open','');
+ const selected=sourceDialog.querySelector('.active-source');
+ if(selected)selected.scrollIntoView({block:'start',behavior:'instant'});
+});
+$('sources-close').addEventListener('click',()=>{if(typeof sourceDialog.close==='function')sourceDialog.close();else sourceDialog.removeAttribute('open');});
+// A fresh load always begins at the first card.
+const firstReading=indexFor('welcome');
+setFocus(true,firstReading>=0?firstReading:0);
+})();
+
+</script>
+</body>
+</html>
