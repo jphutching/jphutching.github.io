@@ -29,26 +29,26 @@ ol{margin:0 0 14px;padding-left:1.3em}li{margin:4px 0}
 <body>
 <main>
  <p class="name">Recovery Readings</p>
- <h1 id="answer" role="status">The latest version is <span data-latest>1.5.4</span></h1>
+ <h1 id="answer" role="status">The latest version is <span data-latest>1.5.5</span></h1>
  <p id="detail">Compare it with the version number at the top of your reader.</p>
  <div id="get" hidden>
   <button id="reader" type="button">Download the reader</button>
   <button id="guide" type="button" class="second">Download the host guide (PDF)</button>
   <p id="state" role="status"></p>
   <div id="steps" hidden>
-  <ol><li>Open the new reader from your Downloads folder.</li><li>Check that it says v<span data-latest>1.5.4</span> at the top.</li><li id="old">Delete your old copy. A website can’t do that for you.</li></ol>
+  <ol><li>Open the new reader from your Downloads folder.</li><li>Check that it says v<span data-latest>1.5.5</span> at the top.</li><li id="old">Delete your old copy. A website can’t do that for you.</li></ol>
   <p id="own"><strong>Added or changed readings yourself?</strong> Keep your old copy. The download doesn’t include your changes.</p>
   </div>
  </div>
- <h2>What’s new in <span data-latest>1.5.4</span></h2>
- <p id="news">The reader now has a Check for updates link beside its version number.</p>
+ <h2>What’s new in <span data-latest>1.5.5</span></h2>
+ <p id="news">On iPhones, card view no longer cuts off the right side of the screen.</p>
  <p class="small">Released <span id="date">December 30, 2026</span>. The downloads are locked to people who already have the reader. Your current reader stays as it is until you replace it.</p>
 </main>
 <script>
 // For each release, change these three lines and the matching words above.
-const LATEST='1.5.4';
+const LATEST='1.5.5';
 const DATE='December 30, 2026';
-const NEWS='The reader now has a Check for updates link beside its version number.';
+const NEWS='On iPhones, card view no longer cuts off the right side of the screen.';
 
 const FILES={reader:['recovery-readings-reader.bin','Recovery_Readings_v'+LATEST+'.html','text/html'],
  guide:['recovery-readings-guide.bin','Recovery_Readings_Host_Guide_v'+LATEST+'.pdf','application/pdf']};
