@@ -20,9 +20,7 @@ h2{font-size:18px;margin:26px 0 6px}
 #get[hidden]{display:none}
 #state{overflow-wrap:anywhere}
 button{display:block;width:100%;min-height:52px;margin:10px 0;padding:12px 18px;border:2px solid #086d76;border-radius:12px;background:#086d76;color:#fff;font:inherit;font-size:17px;font-weight:700;line-height:1.3;cursor:pointer}
-a.button{display:block;margin:10px 0;padding:12px 18px;border:2px solid #086d76;border-radius:12px;background:#086d76;color:#fff;font-size:17px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none}
-a.button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#inapp[hidden],#open[hidden]{display:none}
+#inapp[hidden]{display:none}
 button.second{background:transparent;color:var(--accent);border-color:var(--accent)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 button:disabled{opacity:.6;cursor:default}
@@ -36,9 +34,8 @@ ol{margin:0 0 14px;padding-left:1.3em}li{margin:4px 0}
  <p id="detail">This needs internet.</p>
  <div id="get" hidden>
   <div id="inapp" hidden>
-  <p>You’re in an app’s built-in browser, which can’t save files. Open this page in your own browser to download.</p>
-  <a id="open" class="button" hidden>Open in my browser</a>
-  <p id="menu"></p>
+  <p>You’re in an app’s built-in browser, which can’t save files.</p>
+  <p><strong id="menu"></strong></p>
   </div>
   <button id="reader" type="button">Download the reader</button>
   <button id="guide" type="button" class="second">Download the host guide (PDF)</button>
@@ -70,7 +67,7 @@ let auto=query.get('get')==='reader';
 query.delete('get'); // so reloading the page doesn't download it again
 // Android apps such as Acrobat open links in a built-in browser that silently drops downloads.
 const android=/; wv\)/.test(navigator.userAgent),inApp=android||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent));
-const whole=location.href; // still has the key, for handing over to the real browser
+// In those, the address keeps the key, so the app's own Open in browser still works.
 if(!inApp&&(key||auto))history.replaceState(null,'',location.pathname+(String(query)?'?'+query:''));
 // Kept for this tab only, so reloading the page still works.
 try{if(key)sessionStorage.setItem('rr-key',key);else key=sessionStorage.getItem('rr-key')||'';}catch(e){}
@@ -94,10 +91,7 @@ async function download(kind){
 }
 if(inApp){
  $('inapp').hidden=false;$('reader').style.display=$('guide').style.display='none';
- if(android){
-  $('open').hidden=false;$('open').href='intent:'+whole.slice(location.protocol.length)+'#Intent;scheme='+location.protocol.slice(0,-1)+';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
-  $('menu').textContent='If nothing happens, open the app’s menu (⋮) and choose Open in browser.';
- }else $('menu').textContent='Look for Open in Safari, or a compass or share button, in the app.';
+ $('menu').textContent=android?'To download, open the app’s menu (⋮) at the top and choose Open in browser.':'To download, look for Open in Safari, or a compass or share button, in the app.';
 }
 if(key){for(const kind in FILES)$(kind).addEventListener('click',()=>download(kind));}
 const yours=query.get('v')||'';
