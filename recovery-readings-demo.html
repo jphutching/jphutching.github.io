@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.0">
+<meta name="version" content="1.9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Recovery Readings demo</title>
@@ -259,7 +259,7 @@ html:has(#tradition-dialog[open]){overflow:hidden}
  <div class="intro"><h1>Recovery Readings demo</h1><p>8 placeholder cards that show how the reader works. Choose a card below, or switch to card view to see one at a time.</p></div>
 <article class="reading" id="welcome" tabindex="-1" data-group="Start here">
  <div class="reading-head"><div><p class="fellowship">Start here</p><h2>Welcome to the demo</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="welcome">Card view</button></div>
- <div class="reading-body"><p>This is a working demo of Recovery Readings. Every card in it is placeholder text written for the demo.</p><p>Press <strong>Next</strong> or tap the card to move forward.</p></div>
+ <div class="reading-body"><p>This is a working demo of Recovery Readings. Every card in it is placeholder text written for the demo.</p><p>Press <strong>Next</strong> or click the card to move forward. On a touch screen, tap the right side to go forward or the left side to go back.</p></div>
 </article>
 <article class="reading" id="try-these" tabindex="-1" data-group="Start here">
  <div class="reading-head"><div><p class="fellowship">Start here</p><h2>Things to try</h2><p class="reading-kind">Placeholder list</p></div><button type="button" class="section-focus" data-focus="try-these">Card view</button></div>
@@ -289,7 +289,7 @@ html:has(#tradition-dialog[open]){overflow:hidden}
  <div class="reading-head"><div><p class="fellowship">Finish</p><h2>The last card</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="last-card">Card view</button></div>
  <div class="reading-body"><p>You have reached the last card. The full reader holds 37 reading and reference cards and works the same way.</p><p>It is a single file, so it opens in a browser with no server or connection.</p></div>
 </article>
- <details class="source-note"><summary>About this demo &amp; keyboard shortcuts</summary><p>Every card here is placeholder text written for the demo. No fellowship literature is included. The full reader is private for now.</p><p>In card view, click or tap the card to go forward. Right, Down, Page Down or Space also go forward. Left, Up, Page Up or Shift+Space go back. Home and End jump to the first and last slide of a card. Press H to hide or show the controls, and Esc to bring them back or switch to scroll view.</p><p><a href="https://jphutching.github.io/">Back to James Hutching’s portfolio</a></p></details>
+ <details class="source-note"><summary>About this demo &amp; keyboard shortcuts</summary><p>Every card here is placeholder text written for the demo. No fellowship literature is included. The full reader is private for now.</p><p>In card view, tap the right side of the card to go forward or the left side to go back. With a mouse, click anywhere on the card to go forward. Right, Down, Page Down or Space also go forward. Left, Up, Page Up or Shift+Space go back. Home and End jump to the first and last slide of a card. Press H to hide or show the controls, and Esc to bring them back or switch to scroll view.</p><p><a href="https://jphutching.github.io/">Back to James Hutching’s portfolio</a></p></details>
  </main>
 </div>
 <nav class="focus-nav" aria-label="Focus navigation"><button id="prev" type="button">← Previous</button><span class="position" id="position" aria-live="polite"></span><button id="next" type="button" class="primary">Next →</button></nav>
@@ -339,15 +339,19 @@ const unitsCache=new WeakMap();
 function prepareCard(c){
  const slide=document.createElement('div');
  slide.className='reading-body slide-body';
- slide.setAttribute('aria-label','Current reading slide. Click to advance, or use the arrow keys.');
+ slide.setAttribute('aria-label','Current reading slide. Click to advance, tap the left or right side to go back or forward, or use the arrow keys.');
  slide.setAttribute('tabindex','-1');
  c.appendChild(slide);
+ // Not every browser puts pointerType on the click itself, so note it when the press starts.
+ let touch=false;
+ c.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';});
  c.addEventListener('click',e=>{
   if(!focused||sourceDialog.open||meditationDialog.open||traditionDialog.open||c!==cards[idx]||!pages.length||e.defaultPrevented||e.button!==0||e.detail>1||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
   if(e.target instanceof Element&&e.target.closest('a,button,input,select,textarea,label,[contenteditable="true"]'))return;
   const selection=window.getSelection?.();
   if(selection&&!selection.isCollapsed&&selection.toString().trim()&&(c.contains(selection.anchorNode)||c.contains(selection.focusNode)))return;
-  advance(1);
+  // Touch: the left half goes back, the right half goes forward. A mouse or pen click always goes forward.
+  advance(touch&&e.clientX<window.innerWidth/2?-1:1);
   cards[idx].querySelector('.slide-body').focus({preventScroll:true});
  });
 }
