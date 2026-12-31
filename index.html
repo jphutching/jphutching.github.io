@@ -69,6 +69,8 @@ form{display:grid;gap:18px}
 label{display:grid;gap:6px;font-weight:600}
 input,select,textarea{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,sans-serif}
 textarea{min-height:112px;resize:vertical}
+.send{display:flex;flex-wrap:wrap;gap:12px}
+.btn.plain{background:none;color:inherit;border:2px solid var(--soft)}.btn.plain:hover{background:var(--bg)}
 .note{font-size:15px;color:var(--soft)}
 footer{background:#17142b;color:#e6e3f6;padding:28px max(5vw,20px);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 footer a{display:inline-flex;align-items:center;min-height:44px}
@@ -158,14 +160,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 
 <section class="band" id="start"><div class="in job">
   <div><h2>Start a project</h2>
-    <p style="margin-top:18px">A few lines are enough. Fill this in, copy the brief and email it to me.</p>
+    <p style="margin-top:18px">A few lines are enough. Fill this in and email it to me. You can read it over before you send it.</p>
     <p style="margin-top:18px" id="contact"><a href="mailto:jphutching@gmail.com"><strong>jphutching@gmail.com</strong></a></p></div>
   <form id="brief">
     <label for="who">Your name<input id="who" autocomplete="name"></label>
     <label for="type">What do you need?<select id="type"><option>A new website</option><option>A site refresh</option><option>A standalone app</option><option>Not sure yet</option></select></label>
     <label for="link">Current site, if you have one<input id="link" inputmode="url"></label>
     <label for="what">What should it do?<textarea id="what" required></textarea></label>
-    <div><button class="btn" id="copy">Copy my brief</button></div>
+    <div class="send"><button class="btn" id="email">Email my brief</button><button class="btn plain" id="copy">Copy it instead</button></div>
     <p class="note" id="said" role="status"></p>
   </form>
 </div></section>
@@ -223,11 +225,18 @@ box.addEventListener('click',e=>{
 const sizer=new ResizeObserver(draw);sizer.observe(cv);
 
 const el=i=>document.getElementById(i);
+const mail='jphutching@gmail.com';
 el('brief').addEventListener('submit',async e=>{
   e.preventDefault();
-  const text=[`Project: ${el('type').value}`,el('who').value&&`Name: ${el('who').value}`,el('link').value&&`Current site: ${el('link').value}`,'',el('what').value].filter((v,i)=>v||i===3).join('\n');
-  try{await navigator.clipboard.writeText(text);el('said').textContent='Copied. Paste it into an email to jphutching@gmail.com.'}
-  catch{el('what').value=text;el('what').select();el('said').textContent='Copying was blocked, so your full brief is selected above. Copy it from there.'}
+  const who=el('who').value.trim(),type=el('type').value;
+  const text=[`Project: ${type}`,who&&`Name: ${who}`,el('link').value&&`Current site: ${el('link').value}`,'',el('what').value].filter((v,i)=>v||i===3).join('\n');
+  const open=body=>{const a=document.createElement('a');a.href=`mailto:${mail}?subject=${encodeURIComponent(`Project brief: ${type}${who?` from ${who}`:''}`)}&body=${encodeURIComponent(body.replace(/\r?\n/g,'\r\n'))}`;a.click()};
+  const emailing=e.submitter?.id!=='copy',long=encodeURIComponent(text).length>1700; // some email apps cut off long links
+  if(emailing&&!long){open(text);el('said').textContent=`Your email app should open with the brief filled in. Nothing is sent until you press send. If it doesn’t open, choose Copy it instead and email ${mail}.`;return}
+  try{await navigator.clipboard.writeText(text);
+    if(emailing){open('Paste your brief here.');el('said').textContent=`Your brief is long, so it was copied. Paste it into the email that opens, or into a new one to ${mail}.`}
+    else el('said').textContent=`Copied. Paste it into an email to ${mail}.`}
+  catch{el('what').value=text;el('what').select();el('said').textContent=`Copying was blocked, so your full brief is selected above. Copy it from there and email it to ${mail}.`}
 });
 }
 </script>
