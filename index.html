@@ -72,7 +72,7 @@ textarea{min-height:112px;resize:vertical}
 .note{font-size:15px;color:var(--soft)}
 footer{background:#17142b;color:#e6e3f6;padding:28px max(5vw,20px);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 footer a{display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:1080px){.duo{grid-template-columns:minmax(0,1fr)}.duo .shot{max-width:340px}}@media(max-width:820px){.open,.job,.three,.wide{grid-template-columns:minmax(0,1fr)}ol{grid-template-columns:repeat(2,minmax(0,1fr))}.open{align-items:start}}
+@media(max-width:1080px){.duo{grid-template-columns:minmax(0,1fr)}.duo .shot{max-width:min(340px,100%)}}@media(max-width:820px){.open,.job,.three,.wide{grid-template-columns:minmax(0,1fr)}ol{grid-template-columns:repeat(2,minmax(0,1fr))}.open{align-items:start}}
 @media(max-width:480px){.duo article{grid-template-columns:minmax(0,1fr)}nav b{width:100%}nav a[href="#start"]{display:none}ol{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -90,14 +90,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     <div><p>New sites, refreshes of old ones, and standalone apps made for one job.</p><a class="btn" href="#start">Start a project</a></div>
   </div>
   <canvas id="beads" role="img" aria-label="A landscape made of beads: a red house, green hills, wildflowers and a yellow sun"></canvas>
-  <div class="paint" id="paint"><span>Pick a colour and tap the beads. The scene comes from Hank SeedWork, one of my apps.</span></div>
+  <div class="paint" id="paint"><span>Pick a color and tap the beads. The scene comes from Hank SeedWork, one of my apps.</span></div>
 </header>
 
 <main>
 <section class="band sky" id="websites"><div class="in">
   <h2>Websites</h2>
   <div class="job">
-  <img class="shot" src="akronunity.png" width="698" height="622" alt="Akron Unity home page with a Join button, site search and the heading An online A.A. meeting, every single day">
+  <img class="shot" src="akronunity.png" width="780" height="694" alt="Akron Unity home page with a Join button, site search and the heading An online A.A. meeting, every single day">
   <div>
     <h3>Akron Unity</h3><p class="kind">Website with its own editor</p>
     <p>The website for an online A.A. group that meets on Zoom every day. Visitors see the next meeting in their own time zone and can add the schedule to their calendar. The group edits pages, sign-ups and documents from a sign-in page, without touching a file.</p>
@@ -109,7 +109,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 </div></section>
 
 <section class="band"><div class="in job">
-    <img class="shot" src="guidepaw.png" width="1200" height="870" alt="GuidePaw home page with sign in, demo accounts and breed research">
+    <img class="shot" src="guidepaw.png" width="824" height="760" alt="GuidePaw home page on a phone, with buttons to sign in, create an account and research a breed">
     <div>
       <h3>GuidePaw</h3><p class="kind">Web app and Android companion</p>
       <p>Service dog handlers have training logs, dog profiles and paperwork to keep straight. GuidePaw puts them in one place, alongside breed research and a guide to handler rights that needs no account.</p>
@@ -123,7 +123,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   <div>
     <h3>Hank SeedWork</h3><p class="kind">Android app that also runs in a browser</p>
     <p>Give it a photo and it returns a bead pattern, matched to beads you can really buy. It prints the chart, lists the parts and keeps your place row by row. It works offline, and the photo never leaves the device.</p>
-    <ul class="facts"><li><strong>2,888</strong>real bead colours</li><li><strong>7</strong>bead brands</li><li><strong>160,000</strong>beads in the largest pattern</li></ul>
+    <ul class="facts"><li><strong>2,888</strong>real bead colors</li><li><strong>7</strong>bead brands</li><li><strong>160,000</strong>beads in the largest pattern</li></ul>
     <a class="btn" href="https://github.com/jphutching/craft-color-bridge-releases/releases/latest">Download for Android</a>
   </div>
   <div class="pair"><img class="shot" src="seedwork-chart.png" width="641" height="908" alt="A printable bead chart with numbered rows and columns"><img class="shot" src="seedwork-app.png" width="408" height="908" alt="Hank SeedWork on a phone, showing a landscape bead pattern"></div>
@@ -133,11 +133,11 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   <article><img class="shot" src="zoommeetingbook.png" width="640" height="961" alt="The Add Meeting form, with a button to read a flyer photo"><div><h3>ZoomMeetingBook</h3><p class="kind">Android app</p>
     <p>An address and date book for Zoom meetings, with one tap to join. It can also read the meeting details from a picture of a flyer. Recent versions are named Recovery for Zoom.</p>
     <strong>30 of 33</strong><small>meeting IDs read correctly in the latest flyer test</small><a class="btn" href="https://github.com/jphutching/ZoomMeetingBook-Releases/releases/latest">Download for Android</a></div></article>
-  <article><img class="shot" src="beadcraft.png" width="640" height="961" alt="BeadCraft Studio with a red heart painted on a bead chart"><div><h3>BeadCraft Studio</h3><p class="kind">Android app</p>
+  <article><img class="shot" src="beadcraft.png" width="822" height="1234" alt="A bead chart in BeadCraft Studio showing a red flower, with the bead codes it uses underneath"><div><h3>BeadCraft Studio</h3><p class="kind">Android app</p>
     <p>A chart editor for loom and peyote beadwork. Paint a design, count it, work out what to buy and print it as a PDF. No account and no analytics.</p>
     <strong>3,290</strong><small>bead codes, each traced to the manufacturer</small><a class="btn" href="https://github.com/jphutching/beadcraft-studio-releases/releases/latest">Download for Android</a></div></article>
 </div>
-<article class="wide"><img class="shot" src="recoveryreadings.png" width="1200" height="750" alt="Recovery Readings showing a placeholder card, with buttons for text size, color theme and full screen"><div><h3>Recovery Readings</h3><p class="kind">Offline reader</p>
+<article class="wide"><img class="shot" src="recoveryreadings.png" width="1200" height="750" alt="The Recovery Readings demo showing a placeholder card, with buttons for Meditation, 7th Tradition and text size"><div><h3>Recovery Readings</h3><p class="kind">Offline reader</p>
     <p>Meeting readings in a single file that opens in a browser, with no server or connection needed. It comes with a PDF guide for hosts, including how to share it on Zoom. The full reader is private for now, but you can try a demo with placeholder readings.</p>
     <strong>37</strong><small>reading and reference cards in the full reader</small><a class="btn" href="recovery-readings-demo.html">Try the demo</a></div></article>
 </div></section>

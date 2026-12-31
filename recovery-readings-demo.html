@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.5.2">
+<meta name="version" content="1.8.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Recovery Readings demo</title>
@@ -104,7 +104,7 @@ body.clean #restore:hover,body.clean #restore:focus-visible{opacity:1}
 @media(max-width:760px){.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.brand span{display:block;font-size:10px;margin:0}.dialog-content,.dialog-header{padding:15px}}
 @media print{#source-dialog{display:none!important}}
 
-/* v1.5.2 — paginated presentation, meditation and offline content management. */
+/* Paginated presentation and meditation. */
 .reading-head h2{font-size:clamp(20px,2.25vw,28px);line-height:1.2}
 .reading-head{margin-bottom:18px}
 .slide-body{display:none}
@@ -209,6 +209,30 @@ html:has(#meditation-dialog[open]){overflow:hidden}
  #size-readout{display:none}
 }
 @media(max-width:350px) and (min-height:521px){.actions{gap:3px}.actions button,.actions select{font-size:11px;padding:6px 4px}}
+/* Card view: keep the page as wide as the screen. Without this, a long title in the Jump to menu can widen it on iPhone and cut off the right side. */
+body.focus{grid-template-columns:minmax(0,1fr)}
+body.focus>*{min-width:0;max-width:100%}
+/* 7th Tradition codes: always dark on white, in every theme, so phones can scan them from a shared screen. */
+#tradition{color:var(--accent-strong);border-color:var(--accent)}
+#tradition-dialog{position:fixed;inset:0;margin:auto;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#fff;color:#172b3a;overflow:hidden}
+#tradition-dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+#tradition-dialog::backdrop{background:#fff}
+.tradition-header{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px clamp(12px,2.5vw,28px);border-bottom:1px solid #dce3e9;flex-wrap:wrap}
+#tradition-title{margin:0;font-size:clamp(18px,2.4vw,26px);line-height:1.2;letter-spacing:-.02em}
+#tradition-dialog button{background:#fff;color:#005760;border-color:#086d76;font-size:14px}
+#tradition-dialog button[aria-pressed="true"]{background:#086d76;color:#fff}
+#tradition-dialog button:focus-visible{outline-color:#086d76}
+#tradition-choices{display:flex;flex-wrap:wrap;gap:6px;order:3;flex:1 0 100%;max-height:30dvh;overflow:auto;padding:3px}
+#tradition-choices[hidden]{display:none}
+#tradition-choices button{white-space:normal;overflow-wrap:anywhere}
+#tradition-stage{display:grid;place-items:center;min-width:0;min-height:0;padding:clamp(6px,2vmin,20px);overflow:hidden}
+#tradition-stage img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+#tradition-caption{margin:0;padding:0 14px clamp(8px,2.4vmin,22px);text-align:center;font-size:clamp(15px,2.2vw,22px);line-height:1.35;overflow-wrap:anywhere}
+#tradition-caption strong{display:block;font-size:1.25em}
+html:has(#tradition-dialog[open]){overflow:hidden}
+@media(max-height:520px){.tradition-header{padding:4px 10px}#tradition-dialog button{min-height:30px;padding:4px 8px;font-size:12px}#tradition-choices{order:0;flex:1 1 0}#tradition-caption{padding-bottom:4px;font-size:13px}#tradition-caption strong{display:inline;font-size:1em;margin-right:.5em}}
+@media(min-width:761px) and (max-width:1365px) and (min-height:521px){.toolbar-inner{padding-left:14px;padding-right:14px;gap:8px}.jump{flex-basis:230px}.jump label{display:none}.actions{gap:4px}.actions button,.actions select{padding-left:7px;padding-right:7px}}
+@media print{#tradition-dialog{display:none!important}}
 </style>
 </head>
 <body>
@@ -220,6 +244,7 @@ html:has(#meditation-dialog[open]){overflow:hidden}
   <div class="actions">
    <button id="focus-toggle" type="button" class="primary" aria-pressed="true">Scroll view</button>
    <button id="meditation" type="button" aria-haspopup="dialog" aria-controls="meditation-dialog" title="Show meditation artwork">Meditation</button>
+   <button id="tradition" type="button" aria-haspopup="dialog" aria-controls="tradition-dialog" title="Show 7th Tradition QR codes">7th Tradition</button>
    <div class="text-size" aria-label="Text size"><button id="smaller" type="button" aria-label="Decrease text size">A−</button><span id="size-readout">100%</span><button id="larger" type="button" aria-label="Increase text size">A+</button></div>
    <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">Contrast</option></select>
    <button id="full" type="button">Fullscreen</button>
@@ -238,7 +263,7 @@ html:has(#meditation-dialog[open]){overflow:hidden}
 </article>
 <article class="reading" id="try-these" tabindex="-1" data-group="Start here">
  <div class="reading-head"><div><p class="fellowship">Start here</p><h2>Things to try</h2><p class="reading-kind">Placeholder list</p></div><button type="button" class="section-focus" data-focus="try-these">Card view</button></div>
- <div class="reading-body"><ol><li>Pick a card from the menu at the top.</li><li>Press A+ until the words are easy to read from across a room.</li><li>Change Light to Dark or Contrast.</li><li>Press Hide controls, so only the card is left on screen.</li><li>Press Random reading a few times. No card repeats until all of them have had a turn.</li><li>Open Meditation, then come back to the same card.</li></ol></div>
+ <div class="reading-body"><ol><li>Pick a card from the menu at the top.</li><li>Press A+ until the words are easy to read from across a room.</li><li>Change Light to Dark or Contrast.</li><li>Press Hide controls, so only the card is left on screen.</li><li>Press Random reading a few times. No card repeats until all of them have had a turn.</li><li>Open Meditation, then come back to the same card.</li><li>Open 7th Tradition to see how a group’s donation code would look. This one is a sample that opens my portfolio.</li></ol></div>
 </article>
 <article class="reading" id="short-card" tabindex="-1" data-group="Sample cards">
  <div class="reading-head"><div><p class="fellowship">Sample cards</p><h2>A short card</h2><p class="reading-kind">Placeholder card</p></div><button type="button" class="section-focus" data-focus="short-card">Card view</button></div>
@@ -285,6 +310,16 @@ html:has(#meditation-dialog[open]){overflow:hidden}
  </div>
  <div id="meditation-stage" class="meditation-stage" aria-live="polite"></div>
 </dialog>
+<dialog id="tradition-dialog" aria-labelledby="tradition-title">
+ <div class="tradition-header">
+  <h2 id="tradition-title">7th Tradition</h2>
+  <div id="tradition-choices" role="group" aria-label="Choose a code" hidden></div>
+  <button id="tradition-close" type="button" autofocus>Back to readings</button>
+ </div>
+ <div id="tradition-stage"></div>
+ <p id="tradition-caption" aria-live="polite"></p>
+</dialog>
+<template id="tradition-codes"><img data-id="sample" alt="Sample code, not for donations" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbwAAAG8AQAAAACNyy1yAAABvUlEQVR42u2cy20DMQwFiTSg/rtkB2vY+pGUTnsIeRjBCORk57IYUE+/yPOuqQACAgICAgICAgL+Gyirtd8v1XfCA1/wT142QMCXbbjaHtfxlt4e4K0Cprnaa2b/dF1HaT0ewFXAIq6Or1PUVVdxFbBgXe1fexKgrgKWzavLUju9Iq8CVnHVTPPvH9YBAGu4GlrIqLfFLt4qYJKrKmtKtTOAjJ+jY5IArgLm5tUl51pctX9yZRZXARNdVQlm7o5KnGThKmBeXr309RIVcBWwgqt7lJ9JYJ80mH1cBUzOADuIyp5emWJr169wFTA/r6rE0b8dURZXAXMzgMoe/Zsvs2ZxwEQC3ipgnqtrcfXxx6tMJGBuBVgnA4SzVXv3alZaXAVMXweIedXfC7BlFlcBK7hqb7XsmLqCK3UVMD0DyJxDtcfvT4nbESCvAlaoq2GgnysDNqmSAQCL1FWnpT/HYq+34CpglXus6rYD7hdacRUwz9Ux4p+3Ao+Si6uAde6xut2BZg5jC/tWgJVcVXfrKh4SoK4Clsmr1li396qsWQEWWwdQf4TVBFfOrgCmu8o/pgMEBAQEBAQEBCwJfgADjKZoDfv4DQAAAABJRU5ErkJggg=="></template>
 <template id="meditation-images">
  <img data-id="lake" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMyMDM1NWMiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZTA4ZTZkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjZjZjk0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9InVybCgjYSkiLz48Y2lyY2xlIGN4PSI0MDAiIGN5PSIzMTgiIHI9IjU4IiBmaWxsPSIjZmZmMGM5Ii8+PHBhdGggZD0iTTAgMzYwIDE1MCAyMzUgMjY1IDMzNSAzODAgMjcwIDUyMCAzNjB6IiBmaWxsPSIjM2I0YTZiIi8+PHBhdGggZD0iTTMzMCAzNjAgNTYwIDIxMCA3MDAgMzIwIDgwMCAyNjVWMzYweiIgZmlsbD0iIzJjM2E1OSIvPjxyZWN0IHk9IjM2MCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIyNDAiIGZpbGw9IiMyNDQ3NmIiLz48ZyBzdHJva2U9IiNmNmNmOTQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNzUiPjxwYXRoIGQ9Ik0zMjUgMzg1SDQ3NU0zNDUgNDE1SDQ1NU0zNjIgNDQ3SDQzOE0zNzggNDgySDQyMiIvPjwvZz48L3N2Zz4=" alt="A simple drawing of the sun setting behind mountains over a lake" width="800" height="600">
  <img data-id="stones" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCI+PHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNkZmU4ZTIiLz48Y2lyY2xlIGN4PSI2MDAiIGN5PSIxNTAiIHI9IjYyIiBmaWxsPSIjZjNjOThiIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjljYmJmIiBzdHJva2Utd2lkdGg9IjUiPjxwYXRoIGQ9Ik0wIDUwMFEyMDAgNDYwIDQwMCA1MDBUODAwIDUwME0wIDUzNVEyMDAgNDk1IDQwMCA1MzVUODAwIDUzNU0wIDU3MFEyMDAgNTMwIDQwMCA1NzBUODAwIDU3MCIvPjwvZz48ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNDU1IiByeD0iMTUwIiByeT0iNDgiIGZpbGw9IiM1NjY2NmIiLz48ZWxsaXBzZSBjeD0iMzkyIiBjeT0iMzcyIiByeD0iMTEyIiByeT0iNDAiIGZpbGw9IiM3NTg2OGEiLz48ZWxsaXBzZSBjeD0iNDA4IiBjeT0iMzAzIiByeD0iNzgiIHJ5PSIzMiIgZmlsbD0iIzk0YTNhNCIvPjxlbGxpcHNlIGN4PSIzOTkiIGN5PSIyNDkiIHJ4PSI0NiIgcnk9IjI0IiBmaWxsPSIjNWY3MDc1Ii8+PC9zdmc+" alt="A simple drawing of four smooth stones stacked by the water" width="800" height="600">
@@ -297,7 +332,7 @@ html:has(#meditation-dialog[open]){overflow:hidden}
 const $=id=>document.getElementById(id);
 let cards=Array.from(document.querySelectorAll('.reading'));
 let links=Array.from(document.querySelectorAll('.index a'));
-const focusButton=$('focus-toggle'),jump=$('jump'),themeMenu=$('theme'),sourceDialog=$('source-dialog'),meditationDialog=$('meditation-dialog');
+const focusButton=$('focus-toggle'),jump=$('jump'),themeMenu=$('theme'),sourceDialog=$('source-dialog'),meditationDialog=$('meditation-dialog'),traditionDialog=$('tradition-dialog');
 let idx=0,focused=false,clean=false,scale=100,theme='light',scrollLockUntil=0;
 let pages=[],pageIndex=0,resizeFrame=0,layoutSignature='',observer=null;
 const unitsCache=new WeakMap();
@@ -308,7 +343,7 @@ function prepareCard(c){
  slide.setAttribute('tabindex','-1');
  c.appendChild(slide);
  c.addEventListener('click',e=>{
-  if(!focused||sourceDialog.open||meditationDialog.open||c!==cards[idx]||!pages.length||e.defaultPrevented||e.button!==0||e.detail>1||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(!focused||sourceDialog.open||meditationDialog.open||traditionDialog.open||c!==cards[idx]||!pages.length||e.defaultPrevented||e.button!==0||e.detail>1||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
   if(e.target instanceof Element&&e.target.closest('a,button,input,select,textarea,label,[contenteditable="true"]'))return;
   const selection=window.getSelection?.();
   if(selection&&!selection.isCollapsed&&selection.toString().trim()&&(c.contains(selection.anchorNode)||c.contains(selection.focusNode)))return;
@@ -657,6 +692,41 @@ $('meditation-next').addEventListener('click',nextMeditationImage);
 $('meditation-close').addEventListener('click',closeMeditation);
 meditationDialog.addEventListener('close',()=>$('meditation').focus({preventScroll:true}));
 
+// 7th Tradition codes: shown in order, one at a time, chosen by name.
+let traditionCodes=Array.from($('tradition-codes').content.querySelectorAll('img')),traditionIndex=0;
+function showTradition(n){
+ const code=traditionCodes[n];if(!code)return;
+ traditionIndex=n;
+ const image=code.cloneNode(true),name=code.alt.trim()||'Code '+(n+1);
+ image.removeAttribute('width');image.removeAttribute('height');image.alt=name+' QR code';
+ $('tradition-stage').replaceChildren(image);
+ const label=document.createElement('strong');label.textContent=name;
+ $('tradition-caption').replaceChildren(label,'Scan with your phone’s camera');
+ $('tradition-choices').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+}
+function setupTradition(){
+ $('tradition').hidden=!traditionCodes.length;
+ $('tradition-choices').hidden=traditionCodes.length<2;
+ $('tradition-choices').replaceChildren(...traditionCodes.map((code,n)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=code.alt.trim()||'Code '+(n+1);b.addEventListener('click',()=>showTradition(n));return b;
+ }));
+ traditionIndex=0;$('tradition-stage').replaceChildren();$('tradition-caption').replaceChildren();
+}
+function openTradition(){
+ if(!traditionCodes.length||traditionDialog.open)return;
+ showTradition(traditionIndex);
+ if(typeof traditionDialog.showModal==='function')traditionDialog.showModal();else traditionDialog.setAttribute('open','');
+ $('tradition-close').focus({preventScroll:true});
+}
+function closeTradition(){
+ if(typeof traditionDialog.close==='function')traditionDialog.close();
+ else{traditionDialog.removeAttribute('open');$('tradition').focus({preventScroll:true});}
+}
+setupTradition();
+$('tradition').addEventListener('click',openTradition);
+$('tradition-close').addEventListener('click',closeTradition);
+traditionDialog.addEventListener('close',()=>$('tradition').focus({preventScroll:true}));
+
 document.querySelector('.index').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();show(indexFor(a.dataset.id));}});
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b)setFocus(true,indexFor(b.dataset.focus));});
 focusButton.addEventListener('click',()=>focused?setFocus(false):setFocus(true,currentFromScroll()));
@@ -693,6 +763,10 @@ window.addEventListener('hashchange',()=>{const i=indexFor(location.hash.slice(1
 document.addEventListener('keydown',e=>{
  if(meditationDialog.open){
   if(e.key==='Escape'){e.preventDefault();closeMeditation();}
+  return;
+ }
+ if(traditionDialog.open){
+  if(e.key==='Escape'){e.preventDefault();closeTradition();}
   return;
  }
  if(sourceDialog.open||!focused||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
